@@ -30,3 +30,15 @@ jobs:
           name: menu-icon-preview-${{ github.sha }}
           path: out/icons/
           if-no-files-found: error
+      - name: Build pinned SDK for disposable candidate
+        run: |
+          (cd .hmgapi && ./build.sh sdk)
+          mkdir -p "$RUNNER_TEMP/menu-sdk"
+          unzip -q .hmgapi/out/dist/hmgapi-mod-sdk-*.zip -d "$RUNNER_TEMP/menu-sdk"
+          python3 "$RUNNER_TEMP/menu-sdk/bin/check-points.py" engineering-dealer-menus --repo Open-HMG/HMG-API
+          sh tools/package-candidate.sh "$RUNNER_TEMP/menu-sdk" out/icons out/candidate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: menu-INTERNAL-TEST-ONLY-${{ github.sha }}
+          path: out/candidate/
+          if-no-files-found: error

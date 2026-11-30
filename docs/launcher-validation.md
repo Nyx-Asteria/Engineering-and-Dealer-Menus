@@ -13,3 +13,6 @@ Inspect the OEM manifest for both activities and the actual launcher caller perm
 
 ## Firmware evidence request
 Resolve the actual APK location for com.hkmc.system.app.engineering using ordinary package metadata; request the exact APK/ODEX and launcher evidence from Firmware Dumper. Do not guess filenames or include proprietary binaries in public repositories.
+
+## Internal candidate assembly
+The development branch builds a manifest-only, 260507 K5-scoped package with eight generated PNGs and disposable signer. No executable, no services, no stock modifications. The SDK floor is final 1.1.0; RC10 source pin used for build/contract comparison; actual installed manager acceptance must be checked. Only for parked validation on the target; no testing of unauthorized access. If either activity is denied or not subject to normal OEM restrictions, stop and remove candidate. Do not install disposable artifact over any permanently signed version. License and permanent signing remain pre-release decisions.

@@ -1,0 +1,43 @@
+{
+  "id": "engineering-dealer-menus",
+  "name": "Engineering & Dealer Menus",
+  "version": "1.0.0",
+  "hmgapi": ">=1.1.0",
+  "authors": [
+    "Nyx-Asteria"
+  ],
+  "description": "Two direct stock menu shortcuts. Internal candidate; actual OEM launcher access not yet verified.",
+  "system": [
+    {
+      "model": [
+        "DL322"
+      ],
+      "region": "USA",
+      "firmware": "260507"
+    }
+  ],
+  "provides": {
+    "launcher": [
+      {
+        "id": "engineering",
+        "package": "com.hkmc.system.app.engineering",
+        "class": ".EngineeringModeMainActivity",
+        "title": "Engineering Menu",
+        "icon": "icons/engineering/icon.png",
+        "icon_night": "icons/engineering/icon_night.png",
+        "icon_disabled": "icons/engineering/icon_disabled.png",
+        "icon_disabled_night": "icons/engineering/icon_disabled_night.png"
+      },
+      {
+        "id": "dealer",
+        "package": "com.hkmc.system.app.engineering",
+        "class": ".DealerModeActivity",
+        "title": "Dealer Menu",
+        "icon": "icons/dealer/icon.png",
+        "icon_night": "icons/dealer/icon_night.png",
+        "icon_disabled": "icons/dealer/icon_disabled.png",
+        "icon_disabled_night": "icons/dealer/icon_disabled_night.png"
+      }
+    ]
+  }
+}

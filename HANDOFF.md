@@ -34,3 +34,6 @@ Prior candidate CI 46504868807 passed. Added original transparent SVG source ico
 
 ## Stock-style placeholder rendering (2026-11-30)
 Prior icon source CI 46505955287 passed. Owner notes current glyphs do not match Kia or Hyundai and accepts placeholders; redesign deferred. Added CI rendering using exact RC10 upstream mkicon.sh, four variants per glyph, 99x99 dimension check and commit-specific preview artifact. No OEM assets or executable launcher package; permission/parked behavior gate remains. CI pending. No signing, release or vehicle validation.
+
+## Internal manifest package milestone (2026-11-30)
+Prior icon CI 46508932538 passed. Assemble K5 DL322 USA 260507-scoped manifest-only 1.0.0 candidate with generated eight icon variants, signed and verified by pinned RC10 HMG-API SDK using disposable key, explicit internal artifact name and SHA256. No privilege escalation, code, hooks, background service, stock modifications or final license choice. This candidate enables parked normal-launch acceptance testing, not proof of access. Production SDK floor >=1.1.0; verify manager acceptance and actual OEM authentication/permissions/restrictions before any release. CI pending; permanent signing and release gate outstanding.

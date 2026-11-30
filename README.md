@@ -10,7 +10,7 @@ Direct access to the factory Engineering Menu and Dealer Menu from the Gen5W all
 
 ## Development status
 
-Initial 1.0.0 development on branch `1.0`. No installable package yet. First target is Kia K5 DL322 USA Gen5W_M; actual menu entry points and compatibility have not yet been verified. See [HANDOFF.md](HANDOFF.md) for the implementation plan and validation gates.
+Initial 1.0.0 development on branch `1.0`. A manifest-only disposable-signed internal candidate is built by CI. Not a release and not a verified vehicle installation. First target is Kia K5 DL322 USA Gen5W_M; actual menu entry points and compatibility have not yet been verified. See [HANDOFF.md](HANDOFF.md) for the implementation plan and validation gates.
 
 ## References
 
