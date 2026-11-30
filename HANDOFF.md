@@ -9,11 +9,19 @@ Add distinct Engineering Menu and Dealer Menu entries to the stock all-apps laun
 
 ## Evidence and next steps
 - Open-HMG/hmgapi-nemesis-shortcut main README and nemesis-shortcut/mod.json show a manifest-only launcher registration pattern (package/class). HMG-API docs/mod-reference.md documents optional icon variants. Reference only; do not copy code without checking license/attribution.
-- xwtk/hmg_nemesis is the lead for existing OEM menu shortcuts; actual Android actions, availability, exported activity/permissions and authentication remain unverified. Inspect source if available and corroborate with authorized K5 firmware evidence, including newer firmware when available. Do not guess or bypass restrictions.
-- Next: identify supported entry points and verify HMG-API manifest capabilities and icon generation, then implement independent package, tests, signed internal build and parked vehicle validation. Verify install/removal and graceful handling of unavailable menus. No public RCs; stable 1.0.0 only after verification.
+- xwtk/hmg_nemesis is the lead for existing OEM menu shortcuts; owner supplied the two component strings, independently matched in Nemesis manager MainActivity.java (lines 45–48 and 357–358). OEM activity availability, exported permissions and authentication remain unverified. Corroborate with authorized K5 firmware evidence, including newer firmware when available. Do not guess or bypass restrictions.
+- Next: verify the normal launcher can resolve and launch the identified components with OEM permissions and restrictions intact, and verify HMG-API manifest capabilities and icon generation, then implement independent package, tests, signed internal build and parked vehicle validation. Verify install/removal and graceful handling of unavailable menus. No public RCs; stable 1.0.0 only after verification.
 - Before each development commit read this handoff and current source; update handoff in the same commit. Keep detailed private evidence in Carplay-and-Kia-Research, never publish proprietary firmware or sensitive data. Source state authoritative. No companion repo runtime edits.
 
 ## Validation
 Initial documentation only; no build, CI, device tests, or release. Repository was empty before initialization. Signing and SDK pin not yet configured.
 
 Public README added on 1.0; no runtime source yet. HMG-API documentation confirms stock-style icon generation with tools/mkicon.sh and day/night/disabled icon fields. License for original implementation to be selected before code publication.
+
+## Menu entry point evidence (2026-11-30)
+
+- Engineering: `com.hkmc.system.app.engineering/.EngineeringModeMainActivity`
+- Dealer: `com.hkmc.system.app.engineering/.DealerModeActivity`
+- Owner-provided constants independently corroborated by [Nemesis MainActivity.java](https://github.com/xwtk/hmg_nemesis/blob/main/NEMESIS%20Source/manager/src/com/nemesis/manager/MainActivity.java#L45-L48). Its click handler selects each explicit component; its launcher helper uses a privileged shell route (lines 441 onward). This does not establish that an ordinary HMG-API launcher entry has permission to open the activity. Do not reproduce privilege escalation or bypass a denied launch; require supported OEM access and fail safely if denied.
+- Current uploaded K5FirmwareDump(3).zip does not include an engineering/dealer-named APK; add the relevant stock package and ODEX to the firmware evidence request if needed. No OEM binary added to source.
+- Documentation only; no manifest, runtime, CI, build or vehicle test in this checkpoint.
