@@ -2,7 +2,7 @@
 
 2026-11-30 | Initial project foundation; no runtime implementation or release.
 
-Owner approved a new independent HMG-API package (not a fork) for two stock menu shortcuts. Target 1.0.0, development branch 1.0 after initial main foundation. Proposed ID: engineering-dealer-menus. Target initially Kia K5 DL322 USA Gen5W_M 260507, Android API 19; future firmware compatibility requires evidence. Use permanent project signing before any distributable build.
+Owner approved a new independent HMG-API package (not a fork) for two stock menu shortcuts. Target 1.0.0, development branch 1.0, created from initial main foundation. Proposed ID: engineering-dealer-menus. Target initially Kia K5 DL322 USA Gen5W_M 260507, Android API 19; future firmware compatibility requires evidence. Use permanent project signing before any distributable build.
 
 ## Scope
 Add distinct Engineering Menu and Dealer Menu entries to the stock all-apps launcher. Preserve OEM authentication, permissions, parked-state restrictions and normal menu behavior; no password automation, access bypass, stock APK changes, or background service. Keep Nemesis itself and any existing shortcut independent; no dependency on Nemesis at runtime. Prefer manifest-only HMG-API registration with independent stock-style icons; use a minimal launch activity only if the verified framework contract requires it. No dependence on Icon Packs, NWP or NCPU.
@@ -15,3 +15,5 @@ Add distinct Engineering Menu and Dealer Menu entries to the stock all-apps laun
 
 ## Validation
 Initial documentation only; no build, CI, device tests, or release. Repository was empty before initialization. Signing and SDK pin not yet configured.
+
+Public README added on 1.0; no runtime source yet. HMG-API documentation confirms stock-style icon generation with tools/mkicon.sh and day/night/disabled icon fields. License for original implementation to be selected before code publication.
