@@ -14,3 +14,19 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Open-HMG/HMG-API
+          ref: daa083717f07565ba16dc8a4d26291b7d68d3bf4
+          path: .hmgapi
+          persist-credentials: false
+      - name: Render original stock-style placeholder icons
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq imagemagick librsvg2-bin
+          sh tools/render-icons.sh .hmgapi/tools/mkicon.sh out/icons
+      - uses: actions/upload-artifact@v4
+        with:
+          name: menu-icon-preview-${{ github.sha }}
+          path: out/icons/
+          if-no-files-found: error

@@ -31,3 +31,6 @@ Verified RC10 SDK source and current HMG-API launcher implementation; direct sto
 
 ## Original icon source checkpoint (2026-11-30)
 Prior candidate CI 46504868807 passed. Added original transparent SVG source icons (diagnostic processor and service wrench), source artwork notes and XML regression tests; no OEM/Nemesis artwork copied. Final generated day/night/disabled variants and visual validation pending. Direct launcher permission gate remains unresolved, no runtime package or privileged fallback. No signing or release. New CI pending.
+
+## Stock-style placeholder rendering (2026-11-30)
+Prior icon source CI 46505955287 passed. Owner notes current glyphs do not match Kia or Hyundai and accepts placeholders; redesign deferred. Added CI rendering using exact RC10 upstream mkicon.sh, four variants per glyph, 99x99 dimension check and commit-specific preview artifact. No OEM assets or executable launcher package; permission/parked behavior gate remains. CI pending. No signing, release or vehicle validation.
