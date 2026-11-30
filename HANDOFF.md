@@ -28,3 +28,6 @@ Public README added on 1.0; no runtime source yet. HMG-API documentation confirm
 
 ## Launcher registration checkpoint (2026-11-30)
 Verified RC10 SDK source and current HMG-API launcher implementation; direct stock menu registration supports relative class names, titles and icon variants. Missing components are skipped by getActivityInfo check. Actual launch permissions and parked/authentication behavior remain unverified. Added non-installable research/launcher-candidate.json, docs/launcher-validation.md and candidate shape test/CI. No executable code or privilege fallback. Next verify OEM manifest and supported launch before final package and icon design. CI pending; no vehicle test, signing, license selection or release.
+
+## Original icon source checkpoint (2026-11-30)
+Prior candidate CI 46504868807 passed. Added original transparent SVG source icons (diagnostic processor and service wrench), source artwork notes and XML regression tests; no OEM/Nemesis artwork copied. Final generated day/night/disabled variants and visual validation pending. Direct launcher permission gate remains unresolved, no runtime package or privileged fallback. No signing or release. New CI pending.
