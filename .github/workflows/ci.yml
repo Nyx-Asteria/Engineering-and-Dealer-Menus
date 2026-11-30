@@ -4,6 +4,11 @@ on:
     branches: ["1.0"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      signed_candidate:
+        description: Sign with the approved NCPU signer (internal only)
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -30,15 +35,38 @@ jobs:
           name: menu-icon-preview-${{ github.sha }}
           path: out/icons/
           if-no-files-found: error
-      - name: Build pinned SDK for disposable candidate
+      - name: Build pinned SDK for candidate
         run: |
           (cd .hmgapi && ./build.sh sdk)
           mkdir -p "$RUNNER_TEMP/menu-sdk"
           unzip -q .hmgapi/out/dist/hmgapi-mod-sdk-*.zip -d "$RUNNER_TEMP/menu-sdk"
           python3 "$RUNNER_TEMP/menu-sdk/bin/check-points.py" engineering-dealer-menus --repo Open-HMG/HMG-API
-          sh tools/package-candidate.sh "$RUNNER_TEMP/menu-sdk" out/icons out/candidate
+
+      - name: Package with disposable signer
+        if: github.event_name != 'workflow_dispatch' || !inputs.signed_candidate
+        run: sh tools/package-candidate.sh "$RUNNER_TEMP/menu-sdk" out/icons out/candidate
+      - name: Package with approved signer
+        if: github.event_name == 'workflow_dispatch' && inputs.signed_candidate
+        env:
+          MOD_KEY: ${{ secrets.MOD_KEY }}
+          MOD_KEY_PUB: ${{ secrets.MOD_KEY_PUB }}
+          EXPECTED_AUTHOR_UUID: ${{ vars.NCPU_SIGNER_UUID }}
+        run: |
+          set -eu
+          test "$GITHUB_REF" = refs/heads/1.0
+          test -n "$MOD_KEY" && test -n "$MOD_KEY_PUB" && test -n "$EXPECTED_AUTHOR_UUID"
+          umask 077
+          k="$RUNNER_TEMP/menu-keys"
+          mkdir -p "$k"
+          printf '%s' "$MOD_KEY" | base64 -d > "$k/author.key"
+          printf '%s' "$MOD_KEY_PUB" | base64 -d > "$k/author.key.pub"
+          unset MOD_KEY MOD_KEY_PUB
+          SIGNING_KEY="$k/author.key" sh tools/package-candidate.sh "$RUNNER_TEMP/menu-sdk" out/icons out/candidate
+      - name: Clean private signing files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/menu-keys"
       - uses: actions/upload-artifact@v4
         with:
-          name: menu-INTERNAL-TEST-ONLY-${{ github.sha }}
+          name: menu-${{ github.event_name == 'workflow_dispatch' && inputs.signed_candidate && 'SIGNED-INTERNAL' || 'INTERNAL-TEST-ONLY' }}-${{ github.sha }}
           path: out/candidate/
           if-no-files-found: error

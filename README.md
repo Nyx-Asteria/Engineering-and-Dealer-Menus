@@ -18,3 +18,6 @@ Initial 1.0.0 development on branch `1.0`. A manifest-only disposable-signed int
 - [Nemesis](https://github.com/xwtk/hmg_nemesis): existing OEM menu shortcuts are an investigation lead.
 
 Independent project, not a fork. No upstream code or OEM assets imported at this stage.
+
+## Internal signing
+See [SIGNING_HANDOFF.md](SIGNING_HANDOFF.md) for explicit owner-controlled signing and parked validation. Ordinary CI is disposable; no public release.
