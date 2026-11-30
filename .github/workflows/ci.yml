@@ -1,0 +1,18 @@
+# Registration only; choose the actual 1.0 development branch when dispatching.
+name: Launcher candidate validation
+on:
+  workflow_dispatch:
+    inputs:
+      signed_candidate:
+        description: Sign with the approved NCPU signer (internal only)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  wrong-ref:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo "Select the 1.0 development branch. This default-branch placeholder cannot sign or publish."
+          exit 1
