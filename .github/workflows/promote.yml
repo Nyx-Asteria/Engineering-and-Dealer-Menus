@@ -1,0 +1,142 @@
+name: Promote signed menu release
+on:
+  workflow_dispatch:
+    inputs:
+      approve_testing_prerelease:
+        description: Explicitly approve public testing prerelease despite pending parked vehicle validation
+        type: boolean
+        required: true
+        default: false
+      version:
+        description: Runtime version
+        required: true
+        default: '1.0.0'
+      signed_source:
+        description: Exact signed source commit
+        required: true
+        default: 'd74e80ab76bcdbcf68dfc3d50a685176bade6f83'
+      signed_run:
+        description: Successful approved signing run ID
+        required: true
+        default: '46542354717'
+      artifact_id:
+        description: Original signed artifact ID
+        required: true
+        default: '15437595240'
+      artifact_sha256:
+        description: Original artifact SHA256
+        required: true
+        default: '8f294be25012f30406f68b4f3bb09c9d85261e2ab42b4efb7593dc2e1928f8db'
+      package_sha256:
+        description: Original signed standalone SHA256
+        required: true
+        default: 'db8dc51fedd8e3ce69f93f6fa63e053adf5a9c6f60fdd67b60252babe4e98693'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: menu-public-release
+  cancel-in-progress: false
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main' && inputs.approve_testing_prerelease
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+      SIGNED_SOURCE: ${{ inputs.signed_source }}
+      SIGNED_RUN: ${{ inputs.signed_run }}
+      ARTIFACT_ID: ${{ inputs.artifact_id }}
+      ARTIFACT_SHA256: ${{ inputs.artifact_sha256 }}
+      PACKAGE_SHA256: ${{ inputs.package_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify source, artifact and approved signer evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$SIGNED_SOURCE" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$SIGNED_RUN" =~ ^[0-9]+$ && "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
+          [[ "$ARTIFACT_SHA256" =~ ^[0-9a-f]{64}$ && "$PACKAGE_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          git fetch --no-tags --depth=1 origin "$SIGNED_SOURCE"
+          git diff --exit-code "$SIGNED_SOURCE" HEAD -- . ':(exclude).github/workflows/**' ':(exclude)artwork/**' ':(exclude)README.md' ':(exclude)LICENSE' ':(exclude)HANDOFF.md' ':(exclude)SIGNING_HANDOFF.md' ':(exclude)Spark-Manifest.json' ':(exclude)docs/PUBLIC-RELEASE-*.md'
+          test -f "docs/PUBLIC-RELEASE-$VERSION.md"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "Release exists"; exit 1; fi
+          tags=$(git ls-remote --tags origin "refs/tags/v$VERSION")
+          test -z "$tags"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SIGNED_RUN" > "$RUNNER_TEMP/run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SIGNED_RUN/artifacts" > "$RUNNER_TEMP/artifacts.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SIGNED_RUN/jobs" > "$RUNNER_TEMP/jobs.json"
+          python3 - <<'PY'
+          import json,os,struct
+          from pathlib import Path
+          t=Path(os.environ["RUNNER_TEMP"])
+          r=json.loads((t/"run.json").read_text())
+          assert r["head_sha"]==os.environ["SIGNED_SOURCE"] and r["status"]=="completed" and r["conclusion"]=="success"
+          assert r["event"]=="workflow_dispatch"
+          a,=[a for a in json.loads((t/"artifacts.json").read_text())["artifacts"] if a["id"]==int(os.environ["ARTIFACT_ID"])]
+          assert not a["expired"] and a["digest"]=="sha256:"+os.environ["ARTIFACT_SHA256"]
+          assert a["name"]=="menu-SIGNED-INTERNAL-"+os.environ["SIGNED_SOURCE"]
+          jobs=json.loads((t/"jobs.json").read_text())["jobs"]
+          assert any(j["conclusion"]=="success" and any(s["name"]=="Package with approved signer" and s["conclusion"]=="success" for s in j["steps"]) for j in jobs)
+          m=json.loads(Path("Spark-Manifest.json").read_text())
+          p,=m["packages"]
+          assert m["repository"]=="https://github.com/"+os.environ["GITHUB_REPOSITORY"]
+          assert p["id"]==p["internalId"]=="engineering-dealer-menus"
+          for key,wh in [("icon",(256,256)),("tile",(600,200))]:
+              b=Path(p[key]).read_bytes()
+              assert b[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",b[16:24])==wh
+          PY
+      - name: Download and verify original signed artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/signed.zip"
+          echo "$ARTIFACT_SHA256  $RUNNER_TEMP/signed.zip" | sha256sum -c -
+          python3 - <<'PY'
+          import hashlib,json,os,zipfile
+          from pathlib import Path
+          v=os.environ["VERSION"]
+          id="engineering-dealer-menus"
+          original=f"{id}-{v}-SIGNED-INTERNAL.zip"
+          n=f"{id}-{v}.zip"
+          usb=f"{id}-{v}-hmgapi-usb.zip"
+          d=Path("dist")
+          d.mkdir()
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          with zipfile.ZipFile(Path(os.environ["RUNNER_TEMP"])/"signed.zip") as z:
+              assert len(z.namelist())==2 and set(z.namelist())=={original,"SHA256SUMS"} and z.testzip() is None
+              b=z.read(original)
+              assert sha(b)==os.environ["PACKAGE_SHA256"]
+              assert z.read("SHA256SUMS").decode().split()==[sha(b),original]
+          (d/n).write_bytes(b)
+          with zipfile.ZipFile(d/n) as z:
+              assert z.testzip() is None and "META-HMGAPI/signature" in z.namelist()
+              m=json.loads(z.read("mod.json"))
+              assert m==json.loads(Path(id+"/mod.json").read_text()) and m["id"]==id and m["version"]==v
+          member="HMGAPI/updates/"+n
+          with zipfile.ZipFile(d/usb,"w",zipfile.ZIP_STORED) as z: z.write(d/n,member)
+          with zipfile.ZipFile(d/usb) as z: assert z.testzip() is None and z.namelist()==[member] and z.read(member)==b
+          manifest=json.loads(Path("Spark-Manifest.json").read_text())
+          assert {"assetPattern":n,"format":"standalone","packages":[id]} in manifest["distribution"]
+          assert {"assetPattern":usb,"format":"wrapper","packages":[id],"members":[{"package":id,"path":member}]} in manifest["distribution"]
+          (d/"LICENSE.txt").write_bytes(Path("LICENSE").read_bytes())
+          (d/"SHA256SUMS").write_text("".join(f"{sha((d/name).read_bytes())}  {name}\n" for name in sorted([n,usb,"LICENSE.txt"])))
+          (d/"BUILD-PROVENANCE.txt").write_text(
+              f"source_commit={os.environ['SIGNED_SOURCE']}\n"
+              f"signing_run={os.environ['SIGNED_RUN']}\n"
+              f"artifact_id={os.environ['ARTIFACT_ID']}\n"
+              f"artifact_sha256={os.environ['ARTIFACT_SHA256']}\n"
+              f"standalone_sha256={os.environ['PACKAGE_SHA256']}\n"
+              "sdk_commit=daa083717f07565ba16dc8a4d26291b7d68d3bf4\n"
+              "verification=original successful approved signing and pinned artifact digest\n")
+          PY
+          (cd dist && sha256sum -c SHA256SUMS)
+      - name: Publish testing prerelease
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "v$VERSION" dist/*.zip dist/SHA256SUMS dist/BUILD-PROVENANCE.txt dist/LICENSE.txt --target "$GITHUB_SHA" --title "Engineering & Dealer Menus $VERSION" --notes-file "docs/PUBLIC-RELEASE-$VERSION.md" --prerelease --latest=false

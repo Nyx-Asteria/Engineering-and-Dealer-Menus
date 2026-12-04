@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/Nyx-Asteria/Engineering-and-Dealer-Menus",
+  "packages": [
+    {
+      "id": "engineering-dealer-menus",
+      "internalId": "engineering-dealer-menus",
+      "name": "Engineering & Dealer Menus",
+      "author": "Nyx-Asteria",
+      "description": "Adds separate shortcuts to the factory Engineering Menu and Dealer Menu in the Gen5W launcher, without modifying stock system files. OEM access restrictions remain in effect; vehicle validation is pending.",
+      "icon": "artwork/icon.png",
+      "tile": "artwork/tile.png",
+      "previews": []
+    }
+  ],
+  "distribution": [
+    {
+      "assetPattern": "engineering-dealer-menus-1.0.0.zip",
+      "format": "standalone",
+      "packages": [
+        "engineering-dealer-menus"
+      ]
+    },
+    {
+      "assetPattern": "engineering-dealer-menus-1.0.0-hmgapi-usb.zip",
+      "format": "wrapper",
+      "packages": [
+        "engineering-dealer-menus"
+      ],
+      "members": [
+        {
+          "package": "engineering-dealer-menus",
+          "path": "HMGAPI/updates/engineering-dealer-menus-1.0.0.zip"
+        }
+      ]
+    }
+  ]
+}

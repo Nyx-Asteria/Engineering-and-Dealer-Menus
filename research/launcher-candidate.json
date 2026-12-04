@@ -1,0 +1,18 @@
+{
+  "provides": {
+    "launcher": [
+      {
+        "id": "engineering",
+        "package": "com.hkmc.system.app.engineering",
+        "class": ".EngineeringModeMainActivity",
+        "title": "Engineering Menu"
+      },
+      {
+        "id": "dealer",
+        "package": "com.hkmc.system.app.engineering",
+        "class": ".DealerModeActivity",
+        "title": "Dealer Menu"
+      }
+    ]
+  }
+}

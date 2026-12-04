@@ -1,4 +1,3 @@
-# Registration only; choose the actual 1.0 development branch when dispatching.
 name: Launcher candidate validation
 on:
   workflow_dispatch:
@@ -10,9 +9,61 @@ on:
 permissions:
   contents: read
 jobs:
-  wrong-ref:
+  candidate:
     runs-on: ubuntu-24.04
     steps:
-      - run: |
-          echo "Select the 1.0 development branch. This default-branch placeholder cannot sign or publish."
-          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Open-HMG/HMG-API
+          ref: daa083717f07565ba16dc8a4d26291b7d68d3bf4
+          path: .hmgapi
+          persist-credentials: false
+      - name: Render original stock-style placeholder icons
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq imagemagick librsvg2-bin
+          sh tools/render-icons.sh .hmgapi/tools/mkicon.sh out/icons
+      - uses: actions/upload-artifact@v4
+        with:
+          name: menu-icon-preview-${{ github.sha }}
+          path: out/icons/
+          if-no-files-found: error
+      - name: Build pinned SDK for candidate
+        run: |
+          (cd .hmgapi && ./build.sh sdk)
+          mkdir -p "$RUNNER_TEMP/menu-sdk"
+          unzip -q .hmgapi/out/dist/hmgapi-mod-sdk-*.zip -d "$RUNNER_TEMP/menu-sdk"
+          python3 "$RUNNER_TEMP/menu-sdk/bin/check-points.py" engineering-dealer-menus --repo Open-HMG/HMG-API
+
+      - name: Package with disposable signer
+        if: github.event_name != 'workflow_dispatch' || !inputs.signed_candidate
+        run: sh tools/package-candidate.sh "$RUNNER_TEMP/menu-sdk" out/icons out/candidate
+      - name: Package with approved signer
+        if: github.event_name == 'workflow_dispatch' && inputs.signed_candidate
+        env:
+          MOD_KEY: ${{ secrets.MOD_KEY }}
+          MOD_KEY_PUB: ${{ secrets.MOD_KEY_PUB }}
+          EXPECTED_AUTHOR_UUID: ${{ vars.NCPU_SIGNER_UUID }}
+        run: |
+          set -eu
+          test "$GITHUB_REF" = refs/heads/main
+          test -n "$MOD_KEY" && test -n "$MOD_KEY_PUB" && test -n "$EXPECTED_AUTHOR_UUID"
+          umask 077
+          k="$RUNNER_TEMP/menu-keys"
+          mkdir -p "$k"
+          printf '%s' "$MOD_KEY" | base64 -d > "$k/author.key"
+          printf '%s' "$MOD_KEY_PUB" | base64 -d > "$k/author.key.pub"
+          unset MOD_KEY MOD_KEY_PUB
+          SIGNING_KEY="$k/author.key" sh tools/package-candidate.sh "$RUNNER_TEMP/menu-sdk" out/icons out/candidate
+      - name: Clean private signing files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/menu-keys"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: menu-${{ github.event_name == 'workflow_dispatch' && inputs.signed_candidate && 'SIGNED-INTERNAL' || 'INTERNAL-TEST-ONLY' }}-${{ github.sha }}
+          path: out/candidate/
+          if-no-files-found: error
