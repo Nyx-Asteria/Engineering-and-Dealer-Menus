@@ -44,3 +44,7 @@ Prior 4bfd087 CI 46511013260 passed. Owner approves manifest-only architecture a
 
 ## Publisher consolidation
 Latest signed 1.0.0 source consolidated onto main. Owner-approved mint/ice-white sliders and fixed midnight-blue tile, FIZZY License 1.0, SPARK manifest and release preparation. Original signed runtime and eight stock launcher icons unchanged. No public release yet; explicit prerelease authorization required while parked acceptance is pending.
+
+
+## Publication authorization — 2026-12-04
+Owner explicitly authorized public releases without prior vehicle verification, provided pending validation and supported target limitations remain documented. Public testing prerelease 1.0.0 authorized. No changes to runtime, OEM permissions or signed bytes.

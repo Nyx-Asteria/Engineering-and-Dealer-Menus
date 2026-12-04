@@ -23,16 +23,16 @@ Two independent shortcuts to the original factory menus from the Gen5W all-apps 
 
 ## Installation
 
-Use the permanently signed package, never a disposable CI artifact. Once a public release is available, choose the standalone ZIP or the USB-ready wrapper from [Releases](https://github.com/Nyx-Asteria/Engineering-and-Dealer-Menus/releases).
+Use the permanently signed package, never a disposable CI artifact. Choose the standalone ZIP or the USB-ready wrapper from [Releases](https://github.com/Nyx-Asteria/Engineering-and-Dealer-Menus/releases).
 
 - For manual USB installation, place the standalone ZIP in `HMGAPI/updates/` and use HMG-API Updates. For the USB wrapper, extract to the USB root.
 - Apply the package with normal HMG-API management and verify the two entries in the launcher.
 - Retain normal OEM authentication and restrictions. Remove the package through HMG-API if either entry fails.
-- The currently signed candidate is internal pending the documented parked validation/publication decision.
+- Public testing prerelease is owner-authorized; parked vehicle acceptance remains pending.
 
 ## SPARK
 
-Add [this repository](https://github.com/Nyx-Asteria/Engineering-and-Dealer-Menus) in [SPARK](https://github.com/Nyx-Asteria/HMG-API-Utilities), or import [Spark-Manifest.json](Spark-Manifest.json). Both menu entries belong to a single installable package, `engineering-dealer-menus`. Publication assets are mapped explicitly; no separate NEMESIS installer is provided.
+Add [this repository](https://github.com/Nyx-Asteria/Engineering-and-Dealer-Menus) in [SPARK](https://github.com/Nyx-Asteria/HMG-API-Utilities), or import [Spark-Manifest.json](Spark-Manifest.json). Both menu entries belong to a single installable package, `engineering-dealer-menus`. Select Latest Prerelease in SPARK. Publication assets are mapped explicitly; no separate NEMESIS installer is provided.
 
 ## Development and validation
 

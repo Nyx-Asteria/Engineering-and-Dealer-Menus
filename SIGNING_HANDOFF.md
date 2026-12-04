@@ -10,3 +10,6 @@ Two direct stock menu activities, eight stock-style placeholder icon variants, r
 
 
 Publisher source is now main. Existing signed artifact 15437595240 from run 46542354717 remains the exact original candidate. Promotion workflow verifies hashes and approved signing step, supplies license separately and renames outer ZIP without modifying bytes. Future release must maintain actual package/manifest compatibility. No public release authorized by this checkpoint.
+
+
+Owner explicitly authorized public testing prerelease 1.0.0 despite pending parked validation. The existing permanent-signed artifact is the release source; no new signing required.

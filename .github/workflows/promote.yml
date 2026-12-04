@@ -1,5 +1,8 @@
 name: Promote signed menu release
 on:
+  push:
+    branches: [main]
+    paths: ['docs/release-requests/v1.0.0.txt']
   workflow_dispatch:
     inputs:
       approve_testing_prerelease:
@@ -39,16 +42,16 @@ concurrency:
   cancel-in-progress: false
 jobs:
   promote:
-    if: github.ref == 'refs/heads/main' && inputs.approve_testing_prerelease
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.approve_testing_prerelease)
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
-      VERSION: ${{ inputs.version }}
-      SIGNED_SOURCE: ${{ inputs.signed_source }}
-      SIGNED_RUN: ${{ inputs.signed_run }}
-      ARTIFACT_ID: ${{ inputs.artifact_id }}
-      ARTIFACT_SHA256: ${{ inputs.artifact_sha256 }}
-      PACKAGE_SHA256: ${{ inputs.package_sha256 }}
+      VERSION: ${{ inputs.version || '1.0.0' }}
+      SIGNED_SOURCE: ${{ inputs.signed_source || 'd74e80ab76bcdbcf68dfc3d50a685176bade6f83' }}
+      SIGNED_RUN: ${{ inputs.signed_run || '46542354717' }}
+      ARTIFACT_ID: ${{ inputs.artifact_id || '15437595240' }}
+      ARTIFACT_SHA256: ${{ inputs.artifact_sha256 || '8f294be25012f30406f68b4f3bb09c9d85261e2ab42b4efb7593dc2e1928f8db' }}
+      PACKAGE_SHA256: ${{ inputs.package_sha256 || 'db8dc51fedd8e3ce69f93f6fa63e053adf5a9c6f60fdd67b60252babe4e98693' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -62,7 +65,11 @@ jobs:
           [[ "$SIGNED_RUN" =~ ^[0-9]+$ && "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
           [[ "$ARTIFACT_SHA256" =~ ^[0-9a-f]{64}$ && "$PACKAGE_SHA256" =~ ^[0-9a-f]{64}$ ]]
           git fetch --no-tags --depth=1 origin "$SIGNED_SOURCE"
-          git diff --exit-code "$SIGNED_SOURCE" HEAD -- . ':(exclude).github/workflows/**' ':(exclude)artwork/**' ':(exclude)README.md' ':(exclude)LICENSE' ':(exclude)HANDOFF.md' ':(exclude)SIGNING_HANDOFF.md' ':(exclude)Spark-Manifest.json' ':(exclude)docs/PUBLIC-RELEASE-*.md'
+          git diff --exit-code "$SIGNED_SOURCE" HEAD -- . ':(exclude).github/workflows/**' ':(exclude)artwork/**' ':(exclude)README.md' ':(exclude)LICENSE' ':(exclude)HANDOFF.md' ':(exclude)SIGNING_HANDOFF.md' ':(exclude)Spark-Manifest.json' ':(exclude)docs/PUBLIC-RELEASE-*.md' ':(exclude)docs/release-requests/v1.0.0.txt'
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            test "$VERSION" = 1.0.0
+            grep -Fx "publish=v1.0.0-testing-prerelease" docs/release-requests/v1.0.0.txt
+          fi
           test -f "docs/PUBLIC-RELEASE-$VERSION.md"
           if gh release view "v$VERSION" >/dev/null 2>&1; then echo "Release exists"; exit 1; fi
           tags=$(git ls-remote --tags origin "refs/tags/v$VERSION")
