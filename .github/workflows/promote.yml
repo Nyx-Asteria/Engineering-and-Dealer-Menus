@@ -1,8 +1,5 @@
 name: Promote signed menu release
 on:
-  push:
-    branches: [main]
-    paths: ['docs/release-requests/v1.0.0.txt']
   workflow_dispatch:
     inputs:
       approve_testing_prerelease:
@@ -42,7 +39,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   promote:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.approve_testing_prerelease)
+    if: github.ref == 'refs/heads/main' && inputs.approve_testing_prerelease
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
@@ -66,10 +63,6 @@ jobs:
           [[ "$ARTIFACT_SHA256" =~ ^[0-9a-f]{64}$ && "$PACKAGE_SHA256" =~ ^[0-9a-f]{64}$ ]]
           git fetch --no-tags --depth=1 origin "$SIGNED_SOURCE"
           git diff --exit-code "$SIGNED_SOURCE" HEAD -- . ':(exclude).github/workflows/**' ':(exclude)artwork/**' ':(exclude)README.md' ':(exclude)LICENSE' ':(exclude)HANDOFF.md' ':(exclude)SIGNING_HANDOFF.md' ':(exclude)Spark-Manifest.json' ':(exclude)docs/PUBLIC-RELEASE-*.md' ':(exclude)docs/release-requests/v1.0.0.txt'
-          if [ "$GITHUB_EVENT_NAME" = push ]; then
-            test "$VERSION" = 1.0.0
-            grep -Fx "publish=v1.0.0-testing-prerelease" docs/release-requests/v1.0.0.txt
-          fi
           test -f "docs/PUBLIC-RELEASE-$VERSION.md"
           if gh release view "v$VERSION" >/dev/null 2>&1; then echo "Release exists"; exit 1; fi
           tags=$(git ls-remote --tags origin "refs/tags/v$VERSION")
